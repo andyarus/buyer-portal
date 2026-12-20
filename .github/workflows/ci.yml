@@ -1,0 +1,47 @@
+name: Check backend
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: probe
+          POSTGRES_USER: probe
+          POSTGRES_PASSWORD: ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U probe -d probe"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://probe:ci_only@127.0.0.1:5432/probe
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run migrate
+      - run: npm test
+      - run: npm run check:limit
+      - name: Exercise the HTTP interface
+        run: |
+          node --import tsx scripts/serve.ts &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/api/health
+          npm run smoke
