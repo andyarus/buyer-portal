@@ -17,3 +17,9 @@
     Referrer-Policy = "no-referrer"
     X-Robots-Tag = "noindex, nofollow"
     Content-Security-Policy = "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"
+
+[[headers]]
+  for = "/materials/invoice-demo.pdf"
+  [headers.values]
+    Content-Disposition = 'attachment; filename="invoice-demo.pdf"'
+    Content-Type = "application/pdf"
