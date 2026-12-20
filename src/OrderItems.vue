@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { Search, X, ArrowRight, Clock3, SearchX, Truck } from '@lucide/vue'
+import { Check, Search, X, ArrowRight, Clock3, SearchX, Truck } from '@lucide/vue'
 import { filterItems, money, type Filter, type orderView } from './order'
 import ProductArt from './ProductArt.vue'
 
@@ -119,7 +119,10 @@ const eta = (s: string) => s.replace(/ после оплаты$/, '').replace(/(
           </td>
           <td class="shipping">
             <span class="mobile-label"><Truck :size="16" />Отгрузка</span>
-            <div v-if="item.shippingEta">{{ eta(item.shippingEta) }} <small>после оплаты</small></div>
+            <span v-if="view.key === 'shipped' && item.status === 'matched'" class="sent"
+              ><Check :size="15" />Отгружено</span
+            >
+            <div v-else-if="item.shippingEta">{{ eta(item.shippingEta) }} <small>после оплаты</small></div>
             <span v-else>{{ view.closed ? 'Не запланирована' : 'Уточняется' }}</span>
           </td>
         </tr>

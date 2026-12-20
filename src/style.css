@@ -641,6 +641,12 @@ thead .shipping span {
   align-items: center;
   gap: 7px;
 }
+.sent {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #0a7056;
+}
 td.shipping {
   font-size: 13.5px;
   font-weight: 655;
