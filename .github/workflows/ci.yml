@@ -1,4 +1,4 @@
-name: Check backend
+name: Buyer portal
 on:
   workflow_dispatch:
   push:
@@ -45,3 +45,30 @@ jobs:
           trap 'kill "$PID" || true' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/api/health
           npm run smoke
+
+  browser:
+    name: Docker Compose and Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Build and start the app with PostgreSQL
+        run: |
+          docker compose up --build --detach
+          curl -fsS --retry 15 --retry-delay 2 --max-time 5 --retry-all-errors http://127.0.0.1:4173/api/health
+      - run: npm run smoke
+      - run: npm run test:ui
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Remove CI containers and test data
+        if: always()
+        run: docker compose down --volumes
