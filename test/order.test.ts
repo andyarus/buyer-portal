@@ -57,6 +57,19 @@ test('Поиск по обеим сторонам, артикулу и ожид�
   assert.equal(v.total, 13178600)
 })
 
+test('Поиск различает десятичные размеры, диаметры и углы', () => {
+  const find = (q: string) => filterItems(snapshot.items, 'all', q).map((item) => item.id)
+  for (const q of ['DN110×3,2', 'dn 110 x 3.2', 'DN110Х3,2', '3.2']) {
+    assert.deepEqual(find(q), [1], q)
+  }
+  for (const q of ['DN110×32', '110x32', '110 х 32', 'DN110×45', 'DN160110']) {
+    assert.deepEqual(find(q), [], q)
+  }
+  for (const q of ['DN110 45°', 'DN110, 45°', 'DN110,45°']) assert.deepEqual(find(q), [3, 5], q)
+  assert.deepEqual(find('DN160 / 110'), [10])
+  assert.deepEqual(find('demo001'), [1])
+})
+
 test('При изменении цены или неполных данных нельзя выдавать исходный PDF за новый счёт', () => {
   assert.ok(sameDocument(Object.fromEntries(Object.entries(snapshot).reverse())))
   assert.ok(!sameDocument({ ...snapshot, totalKopecks: 0 }))

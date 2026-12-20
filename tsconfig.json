@@ -8,5 +8,5 @@
     "verbatimModuleSyntax": true, "esModuleInterop": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["api", "src", "scripts", "netlify/functions", "test", "vite.config.ts"]
+  "include": ["api", "src", "scripts", "netlify/functions", "test", "vite.config.ts", "playwright.config.ts"]
 }

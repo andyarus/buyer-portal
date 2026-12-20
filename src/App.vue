@@ -14,6 +14,7 @@ import {
   RotateCcw,
 } from '@lucide/vue'
 import { money, orderView, scenario, states, sameDocument, snapshot, type Scenario } from './order'
+import { ORDER_REQUEST_TIMEOUT_MS } from './timeouts'
 import OrderItems from './OrderItems.vue'
 import PackageArt from './PackageArt.vue'
 
@@ -22,7 +23,7 @@ const source = ref<'loading' | 'sample' | 'live' | 'offline'>(import.meta.env.DE
 async function refresh() {
   source.value = 'loading'
   const controller = new AbortController()
-  const timeout = window.setTimeout(() => controller.abort(), 10000)
+  const timeout = window.setTimeout(() => controller.abort(), ORDER_REQUEST_TIMEOUT_MS)
   try {
     const reply = await fetch('/api/orders/' + snapshot.number, {
       signal: controller.signal,
@@ -63,19 +64,33 @@ const stages = computed(() => {
     complete: index < view.value.step || chosen.value === 'shipped' || (agreed && index === 2),
   }))
 })
-const copyStatus = ref('')
-let clearMessage = 0
-async function copy(text: string, label: string) {
+type CopyTarget = 'number' | 'payer'
+const feedback = ref<{ target: CopyTarget; message: string }>()
+let copyTimer = 0
+let copyRequest = 0
+function clearFeedback() {
+  // Ignore clipboard promises that complete after opening or closing the dialog.
+  copyRequest++
+  clearTimeout(copyTimer)
+  feedback.value = undefined
+}
+function openDetails() {
+  clearFeedback()
+  details.value?.showModal()
+}
+async function copy(target: CopyTarget) {
+  clearFeedback()
+  const request = copyRequest
+  let message: string
   try {
-    await navigator.clipboard.writeText(text)
-    copyStatus.value = label
+    await navigator.clipboard.writeText(target === 'number' ? order.value.number : summary.value)
+    message = target === 'number' ? 'Номер скопирован' : 'Реквизиты скопированы'
   } catch {
-    copyStatus.value = 'Выделите текст и скопируйте вручную'
+    message = 'Выделите текст и скопируйте вручную'
   }
-  clearTimeout(clearMessage)
-  clearMessage = window.setTimeout(() => {
-    copyStatus.value = ''
-  }, 2000)
+  if (request !== copyRequest) return
+  feedback.value = { target, message }
+  copyTimer = window.setTimeout(clearFeedback, 2000)
 }
 const summary = computed(() => {
   const c = customer.value
@@ -101,7 +116,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   window.removeEventListener('popstate', back)
-  clearTimeout(clearMessage)
+  clearFeedback()
 })
 </script>
 
@@ -118,7 +133,7 @@ onUnmounted(() => {
       <span class="brand-caption">Кабинет покупателя</span>
       <button
         class="customer-link"
-        @click="details?.showModal()"
+        @click="openDetails"
         aria-haspopup="dialog"
         aria-label="Реквизиты покупателя"
       >
@@ -137,7 +152,7 @@ onUnmounted(() => {
           class="icon-button"
           title="Скопировать номер заявки"
           aria-label="Скопировать номер заявки"
-          @click="copy(order.number, 'Номер скопирован')"
+          @click="copy('number')"
         >
           <Copy :size="17" />
         </button>
@@ -251,7 +266,7 @@ onUnmounted(() => {
     </div>
 
     <OrderItems ref="items" :key="chosen" :view="view" />
-    <footer>
+    <footer :aria-busy="source === 'loading'">
       <span>Поток <span class="footer-sep">/</span> Кабинет покупателя</span>
       <span v-if="source === 'offline'" role="status"
         >Показана копия заявки. <button class="inline-link" @click="refresh">Обновить</button></span
@@ -260,7 +275,7 @@ onUnmounted(() => {
     </footer>
   </main>
 
-  <dialog ref="details" aria-labelledby="payer-title" @close="copyStatus = ''" @click.self="details?.close()">
+  <dialog ref="details" aria-labelledby="payer-title" @close="clearFeedback" @click.self="details?.close()">
     <section class="modal">
       <button class="close icon-button" aria-label="Закрыть" autofocus @click="details?.close()">
         <X />
@@ -278,10 +293,8 @@ onUnmounted(() => {
         <dd>{{ customer.email }}</dd>
       </dl>
       <p>{{ customer.note }}</p>
-      <button class="download" @click="copy(summary, 'Реквизиты скопированы')">
-        <Copy :size="17" />Скопировать реквизиты
-      </button>
-      <span v-if="copyStatus" role="status" class="feedback">{{ copyStatus }}</span>
+      <button class="download" @click="copy('payer')"><Copy :size="17" />Скопировать реквизиты</button>
+      <span v-if="feedback?.target === 'payer'" role="status" class="feedback">{{ feedback.message }}</span>
     </section>
   </dialog>
   <dialog ref="scenarios" aria-labelledby="scenarios-title" @click.self="scenarios?.close()">
@@ -310,5 +323,5 @@ onUnmounted(() => {
       </button>
     </section>
   </dialog>
-  <span v-if="copyStatus && !details?.open" role="status" class="toast">{{ copyStatus }}</span>
+  <span v-if="feedback?.target === 'number'" role="status" class="toast">{{ feedback.message }}</span>
 </template>

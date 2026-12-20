@@ -11,6 +11,7 @@
     "start": "node --env-file-if-exists=.env --import tsx scripts/serve.ts",
     "migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",
     "test": "node --env-file-if-exists=.env --import tsx --test test/*.test.ts",
+    "test:ui": "playwright test",
     "smoke": "node scripts/smoke.mjs",
     "check:limit": "node --env-file-if-exists=.env scripts/check-limit.mjs",
     "dev": "vite"
@@ -25,6 +26,7 @@
     "vue": "3.5.48"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "@types/pg": "8.23.1",
     "@vitejs/plugin-vue": "6.1.2",

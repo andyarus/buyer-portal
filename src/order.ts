@@ -94,12 +94,17 @@ const priceFormat = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
 })
 export const money = (kopecks: number) => priceFormat.format(kopecks / 100)
+
+// Parse decimal separators before removing whitespace: “110, 45°” and “110,45” differ.
 const normalize = (s: string) =>
   s
     .toLowerCase()
     .replace(/ё/g, 'е')
-    .replace(/[.,\s°/-]+/gu, '')
-    .replace(/(\d)[×хx](?=\d)/gu, '$1')
+    .replace(/(dn\s*\d+),(?=\d+\s*°)/gu, '$1 ')
+    .replace(/(\d),(?=\d)/gu, '$1.')
+    .replace(/(\d)\s*[×хx]\s*(?=\d)/gu, '$1×')
+    .replace(/[,\s°-]+/gu, '')
+
 export function filterItems(items: Item[], filter: Filter, search: string) {
   const term = normalize(search)
   return items.filter(
