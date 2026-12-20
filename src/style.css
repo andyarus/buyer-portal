@@ -1,0 +1,100 @@
+:root {
+  color: #192d3b;
+  background: #f6f8f9;
+  font: 100%/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  --muted: #526775;
+  --accent: #00695b;
+  --border: #dfe6ea;
+}
+
+* { box-sizing: border-box; }
+body, h1, p, ol, dd { margin: 0; }
+main { width: min(100% - 2.5rem, 43rem); margin: 0 auto; padding: clamp(1.4rem, 6vh, 5rem) 0 2rem; }
+
+header, .brand, .status, .actions, button { display: flex; align-items: center; }
+header { justify-content: space-between; gap: .65rem; flex-wrap: wrap; }
+.brand { gap: .6rem; color: var(--accent); font-weight: 700; }
+svg { display: block; flex: none; width: 1.65rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.environment, footer, .note { font-size: .89rem; color: var(--muted); }
+.environment { font-weight: 500; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.6rem); line-height: 1.15; letter-spacing: -.04em; margin: clamp(1.9rem, 7vh, 4.8rem) 0 .8rem; }
+.lead { max-width: 36rem; color: var(--muted); line-height: 1.6; text-wrap: pretty; }
+
+section {
+  --gutter: clamp(1rem, 4vw, 1.85rem);
+  margin-top: 1.6rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 1.15rem;
+  box-shadow: 0 8px 30px #18354b07, 0 1px 3px #18354b06;
+}
+.stack {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 1.9rem .5rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  list-style: none;
+}
+.stack li { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; }
+.stack svg { width: 1.9rem; color: var(--accent); margin-bottom: .7rem; }
+.stack strong { font-weight: 650; letter-spacing: -.02em; }
+.stack span { font-size: .88rem; color: var(--muted); overflow-wrap: anywhere; }
+.stack li + li::before {
+  content: "";
+  position: absolute; right: calc(50% + 1.75rem); top: .92rem;
+  width: calc(100% - 3.5rem);
+  border-top: 2px dotted #97bab6;
+}
+.result { padding: 1.35rem var(--gutter) 0; }
+.status { align-items: flex-start; gap: .7rem; color: var(--accent); font-weight: 550; }
+.dot { border-radius: 50%; width: .55rem; height: .55rem; flex: none; margin: .5rem 0 0 .2rem; background: currentColor; box-shadow: 0 0 0 .25rem #e5f6f1; }
+.problem { color: #a0371f; }
+.problem .dot { box-shadow: 0 0 0 .25rem #ffece5; }
+.busy { color: var(--muted); }
+.busy .dot { box-shadow: 0 0 0 .25rem #eef1f4; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.3rem; font-size: .91rem; margin: 1.1rem 0 0; }
+dt { color: var(--muted); }
+dd { min-width: 0; }
+code { font: .9rem/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace; overflow-wrap: anywhere; }
+.note { margin-top: 1rem; }
+
+.actions { gap: .5rem; flex-wrap: wrap; padding: 1.4rem var(--gutter) 1.6rem; }
+button {
+  font: inherit;
+  font-weight: 600;
+  background: var(--accent);
+  color: white;
+  border: 1px solid transparent;
+  padding: .72rem 1.15rem;
+  border-radius: .65rem;
+  gap: .45rem;
+  justify-content: center;
+  min-height: 3rem;
+  cursor: pointer;
+}
+button svg { width: 1.2rem; }
+button:hover { background: #00564d; }
+.secondary { background: none; color: var(--muted); }
+.secondary:hover { background: #f1f6f7; }
+button:focus-visible { outline: 3px solid #15649a; outline-offset: 3px; }
+button:disabled { opacity: .63; cursor: wait; }
+footer { display: flex; flex-wrap: wrap; gap: .15rem .6rem; justify-content: space-between; margin: 1.15rem .2rem; }
+time { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 33rem) {
+  main { width: calc(100% - 1.75rem); }
+  .stack { padding: 1.4rem .3rem 1.1rem; }
+  .stack strong { font-size: .9rem; }
+  .stack span { font-size: .81rem; }
+  .actions { gap: .3rem; padding: 1.1rem var(--gutter) .9rem; }
+  .actions button { width: 100%; }
+  dl { grid-template-columns: 1fr; gap: .12rem; }
+  dt:not(:first-child) { margin-top: .45rem; }
+  code { font-size: .84rem; }
+}
+@media (max-width: 22rem) {
+  .stack { grid-template-columns: minmax(0, 1fr); gap: .7rem; padding: 1.1rem var(--gutter); }
+  .stack li { grid-template-columns: 1.6rem 1fr; gap: 0 .7rem; justify-items: start; text-align: left; }
+  .stack li + li::before { display: none; }
+  .stack svg { grid-row: span 2; margin: auto; width: 1.5rem; }
+}
