@@ -1,0 +1,36 @@
+{
+  "name": "buyer-infra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16 <25"
+  },
+  "scripts": {
+    "build": "vue-tsc --noEmit && vite build",
+    "start": "node --env-file-if-exists=.env --import tsx scripts/serve.ts",
+    "migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",
+    "test": "node --env-file-if-exists=.env --import tsx --test test/*.test.ts",
+    "smoke": "node scripts/smoke.mjs",
+    "check:limit": "node --env-file-if-exists=.env scripts/check-limit.mjs"
+  },
+  "dependencies": {
+    "@fastify/static": "11.0.0",
+    "@neondatabase/serverless": "1.2.2",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "@vitejs/plugin-vue": "6.1.2",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vue-tsc": "3.4.3"
+  },
+  "overrides": {
+    "light-my-request": "6.6.0"
+  }
+}

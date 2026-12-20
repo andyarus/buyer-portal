@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.neon
+.netlify/
+node_modules/
+dist/
+coverage/
+playwright-report/
+*.log
+.DS_Store
